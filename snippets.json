@@ -1,0 +1,710 @@
+{
+  "version": "1.0",
+  "categories": [
+    {
+      "name": "图层与线型",
+      "items": [
+        {
+          "name": "建立机械标准图层",
+          "desc": "一次生成粗实线/细实线/中心线/虚线/剖面线/尺寸/文字/图框 8 个图层，并按国标设好线宽。",
+          "mode": "lisp",
+          "code": "(progn (setq lst (list (list \"粗实线\" 7 50) (list \"细实线\" 4 18) (list \"中心线\" 1 18) (list \"虚线\" 6 18) (list \"剖面线\" 2 13) (list \"尺寸标注\" 4 18) (list \"文字\" 3 18) (list \"图框\" 7 50))) (foreach x lst (if (not (tblsearch \"LAYER\" (car x))) (entmake (list (cons 0 \"LAYER\") (cons 2 (car x)) (cons 70 0) (cons 62 (cadr x)) (cons 6 \"Continuous\")))) (command \"_.-LAYER\" \"_LW\" (rtos (/ (caddr x) 100.0) 2 2) (car x) \"\")) (princ))"
+        },
+        {
+          "name": "加载常用线型",
+          "desc": "从 acad.lin 加载 CENTER / DASHED / HIDDEN / PHANTOM 四种线型。",
+          "mode": "lisp",
+          "code": "(progn (foreach lt (list \"CENTER\" \"DASHED\" \"HIDDEN\" \"PHANTOM\") (if (not (tblsearch \"LTYPE\" lt)) (command \"_.-LINETYPE\" \"_L\" lt \"acad.lin\" \"\"))) (princ))"
+        },
+        {
+          "name": "打开线宽显示",
+          "desc": "图面按图层线宽显示粗细。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"LWDISPLAY\" 1) (princ))"
+        },
+        {
+          "name": "当前层→粗实线",
+          "desc": "把当前图层切换为“粗实线”。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"粗实线\") (princ))"
+        },
+        {
+          "name": "当前层→中心线",
+          "desc": "把当前图层切换为“中心线”。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"中心线\") (princ))"
+        },
+        {
+          "name": "关闭线宽显示",
+          "desc": "图面不显示线宽（打印不受影响）。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"LWDISPLAY\" 0) (princ))"
+        },
+        {
+          "name": "当前层→细线",
+          "desc": "当前图层切换为细线层（0.18）。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"细线层\") (princ))"
+        },
+        {
+          "name": "当前层→虚线",
+          "desc": "当前图层切换为虚线层。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"虚线层\") (princ))"
+        },
+        {
+          "name": "当前层→剖面线",
+          "desc": "当前图层切换为剖面线层（0.13）。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"剖面线层\") (princ))"
+        },
+        {
+          "name": "当前层→文字",
+          "desc": "当前图层切换为文字层。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"文字层\") (princ))"
+        },
+        {
+          "name": "当前层→标注",
+          "desc": "当前图层切换为标注层。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"CLAYER\" \"标注层\") (princ))"
+        },
+        {
+          "name": "图层隔离",
+          "desc": "只显示选中对象的图层，其它图层关闭（LAYISO）。",
+          "mode": "cmd",
+          "code": "_.LAYISO"
+        },
+        {
+          "name": "取消图层隔离",
+          "desc": "恢复被隔离的图层（LAYUNOFF）。",
+          "mode": "cmd",
+          "code": "_.LAYUNOFF"
+        },
+        {
+          "name": "全部图层解锁",
+          "desc": "把被锁定的图层全部解锁。",
+          "mode": "lisp",
+          "code": "(progn (command \"_.-LAYER\" \"_Unlock\" \"*\" \"\") (princ))"
+        },
+        {
+          "name": "选中对象线宽随层",
+          "desc": "框选对象后执行，把这些对象的线宽改为“随层”。",
+          "mode": "lisp",
+          "code": "(progn (setq ss (ssget)) (if ss (progn (setq i 0) (repeat (sslength ss) (setq e (ssname ss i) ed (entget e)) (if (assoc 370 ed) (setq ed (subst (cons 370 -1) (assoc 370 ed) ed)) (setq ed (append ed (list (cons 370 -1))))) (entmod ed) (setq i (1+ i))) (princ (strcat \"\\n已处理 \" (itoa (sslength ss)) \" 个对象,线宽改为随层\")))) (princ))"
+        },
+        {
+          "name": "图层特性管理器",
+          "desc": "打开图层特性管理器。",
+          "mode": "cmd",
+          "code": "_.LAYER"
+        }
+      ]
+    },
+    {
+      "name": "文字",
+      "items": [
+        {
+          "name": "建立国标文字样式",
+          "desc": "新建 GBCN 样式：gbenor.shx + gbcbig.shx，中文正常显示。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"STYLE\" \"GBCN\")) (entmake (list (cons 0 \"STYLE\") (cons 2 \"GBCN\") (cons 70 0) (cons 40 0.0) (cons 41 1.0) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"gbenor.shx\") (cons 4 \"gbcbig.shx\")))) (setvar \"TEXTSTYLE\" \"GBCN\") (princ))"
+        },
+        {
+          "name": "文字高度 3.5",
+          "desc": "把默认文字高度设为 3.5 mm（国标常用）。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"TEXTSIZE\" 3.5) (princ))"
+        },
+        {
+          "name": "插入技术要求",
+          "desc": "点取位置后自动插入一段“技术要求”，内容可在预览框里改。",
+          "mode": "lisp",
+          "code": "(progn (setq p (getpoint \"\\n指定技术要求左上角: \")) (if p (command \"_.MTEXT\" p (list (+ (car p) 70.0) (+ (cadr p) 45.0)) \"技术要求{\\\\P}1. 未注圆角 R2~R3，未注倒角 C2。{\\\\P}2. 未注尺寸公差按 GB/T 1804-m 级。{\\\\P}3. 未注表面粗糙度 Ra 6.3。\" \"\")) (princ))"
+        },
+        {
+          "name": "多行文字",
+          "desc": "启动 MTEXT。",
+          "mode": "cmd",
+          "code": "_.MTEXT"
+        },
+        {
+          "name": "单行文字",
+          "desc": "启动 TEXT。",
+          "mode": "cmd",
+          "code": "_.TEXT"
+        },
+        {
+          "name": "编辑文字",
+          "desc": "修改已有文字内容（DDEDIT）。",
+          "mode": "cmd",
+          "code": "_.DDEDIT"
+        },
+        {
+          "name": "查找替换",
+          "desc": "在图中查找并替换文字（FIND）。",
+          "mode": "cmd",
+          "code": "_.FIND"
+        },
+        {
+          "name": "文字样式管理器",
+          "desc": "打开文字样式对话框。",
+          "mode": "cmd",
+          "code": "_.STYLE"
+        }
+      ]
+    },
+    {
+      "name": "尺寸标注",
+      "items": [
+        {
+          "name": "标注样式国标化",
+          "desc": "文字在线上方、字高 3.5、箭头 3、间隙 1、精度 0.1。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"DIMTAD\" 1) (setvar \"DIMTXT\" 3.5) (setvar \"DIMASZ\" 3.0) (setvar \"DIMGAP\" 1.0) (setvar \"DIMTIH\" 1) (setvar \"DIMTOH\" 1) (setvar \"DIMDEC\" 1) (princ))"
+        },
+        {
+          "name": "尺寸文字置于线上方",
+          "desc": "所有尺寸文字回到尺寸线上方（国标要求），并重生成图形。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"DIMTAD\" 1) (command \"_.REGENALL\") (princ))"
+        },
+        {
+          "name": "选中尺寸文字上移 2.5",
+          "desc": "框选尺寸后执行，文字整体上移 2.5 mm，尺寸线不动。",
+          "mode": "lisp",
+          "code": "(progn (setq ss (ssget '((0 . \"DIMENSION\")))) (if ss (progn (setq i 0) (while (< i (sslength ss)) (setq e (ssname ss i) ed (entget e) p (cdr (assoc 11 ed))) (if p (progn (setq np (list (car p) (+ (cadr p) 2.5) 0.0)) (setq ed (subst (cons 11 np) (assoc 11 ed) ed)) (entmod ed) (entupd e))) (setq i (1+ i))) (princ (strcat \"\\n已处理 \" (itoa (sslength ss)) \" 个尺寸\")))) (princ))"
+        },
+        {
+          "name": "直径标注",
+          "desc": "启动 DIMDIAMETER，点选圆即可。",
+          "mode": "cmd",
+          "code": "_.DIMDIAMETER"
+        },
+        {
+          "name": "半径标注",
+          "desc": "启动 DIMRADIUS。",
+          "mode": "cmd",
+          "code": "_.DIMRADIUS"
+        },
+        {
+          "name": "线性标注",
+          "desc": "启动 DIMLINEAR。",
+          "mode": "cmd",
+          "code": "_.DIMLINEAR"
+        },
+        {
+          "name": "对齐标注",
+          "desc": "启动 DIMALIGNED。",
+          "mode": "cmd",
+          "code": "_.DIMALIGNED"
+        },
+        {
+          "name": "角度标注",
+          "desc": "启动 DIMANGULAR。",
+          "mode": "cmd",
+          "code": "_.DIMANGULAR"
+        },
+        {
+          "name": "连续标注",
+          "desc": "启动 DIMCONTINUE（接上一个标注连续标）。",
+          "mode": "cmd",
+          "code": "_.DIMCONTINUE"
+        },
+        {
+          "name": "基线标注",
+          "desc": "启动 DIMBASELINE（从同一基准连续标）。",
+          "mode": "cmd",
+          "code": "_.DIMBASELINE"
+        },
+        {
+          "name": "折弯标注",
+          "desc": "启动 DIMJOGLINE（尺寸线太长时加折弯）。",
+          "mode": "cmd",
+          "code": "_.DIMJOGLINE"
+        },
+        {
+          "name": "调整标注间距",
+          "desc": "启动 DIMSPACE，让平行标注等距排列。",
+          "mode": "cmd",
+          "code": "_.DIMSPACE"
+        },
+        {
+          "name": "标注样式管理器",
+          "desc": "打开标注样式管理器。",
+          "mode": "cmd",
+          "code": "_.DIMSTYLE"
+        },
+        {
+          "name": "快速标注",
+          "desc": "启动 QDIM，一次框选快速标注。",
+          "mode": "cmd",
+          "code": "_.QDIM"
+        },
+        {
+          "name": "选中尺寸文字归中",
+          "desc": "框选尺寸后执行，把文字位置重置回默认（居中）。",
+          "mode": "lisp",
+          "code": "(progn (setq ss (ssget (quote ((0 . \"DIMENSION\"))))) (if ss (progn (setq i 0) (repeat (sslength ss) (setq e (ssname ss i) ed (entget e) ed (vl-remove-if (quote (lambda (x) (= (car x) 11))) ed)) (entmod ed) (entupd e) (setq i (1+ i))) (princ (strcat \"\\n已重置 \" (itoa (sslength ss)) \" 个尺寸文字位置\")))) (princ))"
+        }
+      ]
+    },
+    {
+      "name": "粗糙度符号",
+      "items": [
+        {
+          "name": "Ra 1.6（图纸模板）",
+          "desc": "用你图里的粗糙度模板：点击后在 CAD 里点被测表面，插入 Ra1.6 符号（字体 txt.shx、字宽 0.7，与原图一致）。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\")) (entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\")))) (if (not (tblsearch \"STYLE\" \"CCDSYM\")) (entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\")))) (setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\"))) (if (not (tblsearch \"BLOCK\" \"CCD16S\")) (progn (entmake (list (cons 0 \"BLOCK\") (cons 2 \"CCD16S\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 2.9495 5.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list 5.8989 10.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 5.8989 10.0000 0.0)) (cons 11 (list 12.4088 10.0000 0.0)))) (entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 4.2000 1.0000 0.0)) (cons 40 3.50) (cons 7 sty) (cons 1 \"Ra1.6\"))) (entmake (list (cons 0 \"ENDBLK\"))) )) (setq p (getpoint \"\\n指定被测表面点: \")) (if p (command \"_.INSERT\" \"CCD16S\" p 1.0 1.0 0.0)) (princ))"
+        },
+        {
+          "name": "Ra 3.2（图纸模板）",
+          "desc": "同上，Ra3.2。字体与原图一致（txt.shx / 0.7）。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\")) (entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\")))) (if (not (tblsearch \"STYLE\" \"CCDSYM\")) (entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\")))) (setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\"))) (if (not (tblsearch \"BLOCK\" \"CCD32S\")) (progn (entmake (list (cons 0 \"BLOCK\") (cons 2 \"CCD32S\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 2.9495 5.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list 5.8989 10.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 5.8989 10.0000 0.0)) (cons 11 (list 12.4088 10.0000 0.0)))) (entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 4.2000 1.0000 0.0)) (cons 40 3.50) (cons 7 sty) (cons 1 \"Ra3.2\"))) (entmake (list (cons 0 \"ENDBLK\"))) )) (setq p (getpoint \"\\n指定被测表面点: \")) (if p (command \"_.INSERT\" \"CCD32S\" p 1.0 1.0 0.0)) (princ))"
+        },
+        {
+          "name": "Ra 6.3（图纸模板）",
+          "desc": "同上，Ra6.3。字体与原图一致（txt.shx / 0.7）。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\")) (entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\")))) (if (not (tblsearch \"STYLE\" \"CCDSYM\")) (entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\")))) (setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\"))) (if (not (tblsearch \"BLOCK\" \"CCD63S\")) (progn (entmake (list (cons 0 \"BLOCK\") (cons 2 \"CCD63S\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 2.9495 5.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list 5.8989 10.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 5.8989 10.0000 0.0)) (cons 11 (list 12.4088 10.0000 0.0)))) (entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 4.2000 1.0000 0.0)) (cons 40 3.50) (cons 7 sty) (cons 1 \"Ra6.3\"))) (entmake (list (cons 0 \"ENDBLK\"))) )) (setq p (getpoint \"\\n指定被测表面点: \")) (if p (command \"_.INSERT\" \"CCD63S\" p 1.0 1.0 0.0)) (princ))"
+        },
+        {
+          "name": "Ra 12.5（图纸模板）",
+          "desc": "同上，Ra12.5（铸件毛面、粗加工面常用）。字体与原图一致（txt.shx / 0.7）。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\")) (entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\")))) (if (not (tblsearch \"STYLE\" \"CCDSYM\")) (entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\")))) (setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\"))) (if (not (tblsearch \"BLOCK\" \"CCD125S\")) (progn (entmake (list (cons 0 \"BLOCK\") (cons 2 \"CCD125S\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 2.9495 5.0000 0.0)) (cons 11 (list -2.9495 5.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0000 0.0000 0.0)) (cons 11 (list 5.8989 10.0000 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 5.8989 10.0000 0.0)) (cons 11 (list 12.4088 10.0000 0.0)))) (entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 4.2000 1.0000 0.0)) (cons 40 3.50) (cons 7 sty) (cons 1 \"Ra12.5\"))) (entmake (list (cons 0 \"ENDBLK\"))) )) (setq p (getpoint \"\\n指定被测表面点: \")) (if p (command \"_.INSERT\" \"CCD125S\" p 1.0 1.0 0.0)) (princ))"
+        },
+        {
+          "name": "自定义 Ra（输入数值）",
+          "desc": "点按钮后在 CAD 里输入任意 Ra 值（如 0.8 / 1.6 / 3.2 / 6.3 / 12.5），再点被测表面插入符号；与模板同字号、同字体。",
+          "mode": "lisp",
+          "code": "(progn (vl-load-com) (if (not (tblsearch \"LAYER\" \"细线层\")) (entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\")))) (if (not (tblsearch \"STYLE\" \"CCDSYM\")) (entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\")))) (setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\"))) (setq ra (getstring T \"\\n输入Ra值(如3.2): \")) (if (= ra \"\") (setq ra \"6.3\")) (setq bn (cond ((= ra \"1.6\") \"CCD16S\") ((= ra \"3.2\") \"CCD32S\") ((= ra \"6.3\") \"CCD63S\") ((= ra \"12.5\") \"CCD125S\") (T (strcat \"CCD\" (vl-string-translate \".,-\" \"___\" ra) \"S\")))) (if (not (tblsearch \"BLOCK\" bn)) (progn (entmake (list (cons 0 \"BLOCK\") (cons 2 bn) (cons 70 0) (cons 10 (list 0.0 0.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0 0.0 0.0)) (cons 11 (list -2.9495 5.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 2.9495 5.0 0.0)) (cons 11 (list -2.9495 5.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 0.0 0.0 0.0)) (cons 11 (list 5.8989 10.0 0.0)))) (entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list 5.8989 10.0 0.0)) (cons 11 (list 12.4088 10.0 0.0)))) (entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 4.2 1.0 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 (strcat \"Ra\" ra)))) (entmake (list (cons 0 \"ENDBLK\"))))) (setq p (getpoint \"\\n指定被测表面点: \")) (if p (command \"_.INSERT\" bn p 1 1 0)) (princ))"
+        }
+      ]
+    },
+    {
+      "name": "基准与形位公差",
+      "items": [
+        {
+          "name": "基准符号 A",
+          "desc": "国标基准符号：填充三角形（底边贴要素、尖端朝上）+ 细实线 + 方框字母，底边不画线。块名 JZA3。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\"))(entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\"))))(if (not (tblsearch \"STYLE\" \"CCDSYM\"))(entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\"))))(setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\")))(if (not (tblsearch \"BLOCK\" \"JZA3\"))(progn(entmake (list (cons 0 \"BLOCK\") (cons 2 \"JZA3\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0))))(entmake (list (cons 0 \"SOLID\") (cons 8 \"细线层\") (cons 10 (list -3.5 0.0 0.0)) (cons 11 (list 3.5 0.0 0.0)) (cons 12 (list 0.0 6.062 0.0)) (cons 13 (list 0.0 6.062 0.0))))(foreach s (quote ((-3.5 0 0 0 6.062 0)(3.5 0 0 0 6.062 0)(0 6.062 0 0 10 0)(-3.5 10 0 3.5 10 0)(-3.5 10 0 -3.5 17 0)(-3.5 17 0 3.5 17 0)(3.5 17 0 3.5 10 0)))(entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list (nth 0 s) (nth 1 s) 0.0)) (cons 11 (list (nth 3 s) (nth 4 s) 0.0)))))(entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 0.0 11.75 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 \"A\") (cons 72 1) (cons 73 2) (cons 11 (list 0.0 13.5 0.0))))(entmake (list (cons 0 \"ENDBLK\")))))(setq p (getpoint \"\\n指定基准要素处的点: \"))(if p (command \"_.INSERT\" \"JZA3\" p 1 1 0))(princ))"
+        },
+        {
+          "name": "基准符号 B",
+          "desc": "国标基准符号：填充三角形（底边贴要素、尖端朝上）+ 细实线 + 方框字母，底边不画线。块名 JZB3。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\"))(entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\"))))(if (not (tblsearch \"STYLE\" \"CCDSYM\"))(entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\"))))(setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\")))(if (not (tblsearch \"BLOCK\" \"JZB3\"))(progn(entmake (list (cons 0 \"BLOCK\") (cons 2 \"JZB3\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0))))(entmake (list (cons 0 \"SOLID\") (cons 8 \"细线层\") (cons 10 (list -3.5 0.0 0.0)) (cons 11 (list 3.5 0.0 0.0)) (cons 12 (list 0.0 6.062 0.0)) (cons 13 (list 0.0 6.062 0.0))))(foreach s (quote ((-3.5 0 0 0 6.062 0)(3.5 0 0 0 6.062 0)(0 6.062 0 0 10 0)(-3.5 10 0 3.5 10 0)(-3.5 10 0 -3.5 17 0)(-3.5 17 0 3.5 17 0)(3.5 17 0 3.5 10 0)))(entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list (nth 0 s) (nth 1 s) 0.0)) (cons 11 (list (nth 3 s) (nth 4 s) 0.0)))))(entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 0.0 11.75 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 \"B\") (cons 72 1) (cons 73 2) (cons 11 (list 0.0 13.5 0.0))))(entmake (list (cons 0 \"ENDBLK\")))))(setq p (getpoint \"\\n指定基准要素处的点: \"))(if p (command \"_.INSERT\" \"JZB3\" p 1 1 0))(princ))"
+        },
+        {
+          "name": "基准符号 C",
+          "desc": "国标基准符号：填充三角形（底边贴要素、尖端朝上）+ 细实线 + 方框字母，底边不画线。块名 JZC3。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\"))(entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\"))))(if (not (tblsearch \"STYLE\" \"CCDSYM\"))(entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\"))))(setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\")))(if (not (tblsearch \"BLOCK\" \"JZC3\"))(progn(entmake (list (cons 0 \"BLOCK\") (cons 2 \"JZC3\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0))))(entmake (list (cons 0 \"SOLID\") (cons 8 \"细线层\") (cons 10 (list -3.5 0.0 0.0)) (cons 11 (list 3.5 0.0 0.0)) (cons 12 (list 0.0 6.062 0.0)) (cons 13 (list 0.0 6.062 0.0))))(foreach s (quote ((-3.5 0 0 0 6.062 0)(3.5 0 0 0 6.062 0)(0 6.062 0 0 10 0)(-3.5 10 0 3.5 10 0)(-3.5 10 0 -3.5 17 0)(-3.5 17 0 3.5 17 0)(3.5 17 0 3.5 10 0)))(entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list (nth 0 s) (nth 1 s) 0.0)) (cons 11 (list (nth 3 s) (nth 4 s) 0.0)))))(entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 0.0 11.75 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 \"C\") (cons 72 1) (cons 73 2) (cons 11 (list 0.0 13.5 0.0))))(entmake (list (cons 0 \"ENDBLK\")))))(setq p (getpoint \"\\n指定基准要素处的点: \"))(if p (command \"_.INSERT\" \"JZC3\" p 1 1 0))(princ))"
+        },
+        {
+          "name": "基准符号 D",
+          "desc": "国标基准符号：填充三角形（底边贴要素、尖端朝上）+ 细实线 + 方框字母，底边不画线。块名 JZD3。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\"))(entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\"))))(if (not (tblsearch \"STYLE\" \"CCDSYM\"))(entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\"))))(setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\")))(if (not (tblsearch \"BLOCK\" \"JZD3\"))(progn(entmake (list (cons 0 \"BLOCK\") (cons 2 \"JZD3\") (cons 70 0) (cons 10 (list 0.0 0.0 0.0))))(entmake (list (cons 0 \"SOLID\") (cons 8 \"细线层\") (cons 10 (list -3.5 0.0 0.0)) (cons 11 (list 3.5 0.0 0.0)) (cons 12 (list 0.0 6.062 0.0)) (cons 13 (list 0.0 6.062 0.0))))(foreach s (quote ((-3.5 0 0 0 6.062 0)(3.5 0 0 0 6.062 0)(0 6.062 0 0 10 0)(-3.5 10 0 3.5 10 0)(-3.5 10 0 -3.5 17 0)(-3.5 17 0 3.5 17 0)(3.5 17 0 3.5 10 0)))(entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list (nth 0 s) (nth 1 s) 0.0)) (cons 11 (list (nth 3 s) (nth 4 s) 0.0)))))(entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 0.0 11.75 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 \"D\") (cons 72 1) (cons 73 2) (cons 11 (list 0.0 13.5 0.0))))(entmake (list (cons 0 \"ENDBLK\")))))(setq p (getpoint \"\\n指定基准要素处的点: \"))(if p (command \"_.INSERT\" \"JZD3\" p 1 1 0))(princ))"
+        },
+        {
+          "name": "基准符号（任意字母）",
+          "desc": "先点基准要素，再输入字母（避开 E I J M O P L R F），自动建块并插入。",
+          "mode": "lisp",
+          "code": "(progn (if (not (tblsearch \"LAYER\" \"细线层\"))(entmake (list (cons 0 \"LAYER\") (cons 2 \"细线层\") (cons 70 0) (cons 62 4) (cons 6 \"Continuous\"))))(if (not (tblsearch \"STYLE\" \"CCDSYM\"))(entmake (list (cons 0 \"STYLE\") (cons 100 \"AcDbSymbolTableRecord\") (cons 100 \"AcDbTextStyleTableRecord\") (cons 2 \"CCDSYM\") (cons 70 0) (cons 40 0.0) (cons 41 0.7) (cons 50 0.0) (cons 71 0) (cons 42 2.5) (cons 3 \"txt.shx\") (cons 4 \"\"))))(setq sty (if (tblsearch \"STYLE\" \"CCDSYM\") \"CCDSYM\" (getvar \"TEXTSTYLE\")))(setq p (getpoint \"\\n指定基准要素处的点: \"))(if p (progn(setq L (strcase (substr (if (= (setq L (getstring T \"\\n基准字母: \"))) L \"A\") 1 1)))(setq bn (strcat \"JZ\" L \"3\"))(if (not (tblsearch \"BLOCK\" bn))(progn(entmake (list (cons 0 \"BLOCK\") (cons 2 bn) (cons 70 0) (cons 10 (list 0.0 0.0 0.0))))(entmake (list (cons 0 \"SOLID\") (cons 8 \"细线层\") (cons 10 (list -3.5 0.0 0.0)) (cons 11 (list 3.5 0.0 0.0)) (cons 12 (list 0.0 6.062 0.0)) (cons 13 (list 0.0 6.062 0.0))))(foreach s (quote ((-3.5 0 0 0 6.062 0)(3.5 0 0 0 6.062 0)(0 6.062 0 0 10 0)(-3.5 10 0 3.5 10 0)(-3.5 10 0 -3.5 17 0)(-3.5 17 0 3.5 17 0)(3.5 17 0 3.5 10 0)))(entmake (list (cons 0 \"LINE\") (cons 8 \"细线层\") (cons 10 (list (nth 0 s) (nth 1 s) 0.0)) (cons 11 (list (nth 3 s) (nth 4 s) 0.0)))))(entmake (list (cons 0 \"TEXT\") (cons 8 \"细线层\") (cons 10 (list 0.0 11.75 0.0)) (cons 40 3.5) (cons 7 sty) (cons 1 L) (cons 72 1) (cons 73 2) (cons 11 (list 0.0 13.5 0.0))))(entmake (list (cons 0 \"ENDBLK\")))))(command \"_.INSERT\" bn p 1 1 0)))(princ))"
+        },
+        {
+          "name": "形位公差框（TOLERANCE）",
+          "desc": "打开形位公差对话框：选圆跳动/全跳动、填公差值、填基准 A 或 A-B。",
+          "mode": "cmd",
+          "code": "_.TOLERANCE"
+        },
+        {
+          "name": "快速引线（QLEADER）",
+          "desc": "画引线并在注释里直接调用公差框。",
+          "mode": "cmd",
+          "code": "_.QLEADER"
+        }
+      ]
+    },
+    {
+      "name": "绘图",
+      "items": [
+        {
+          "name": "画中心线",
+          "desc": "切到中心线层并启动直线命令。",
+          "mode": "cmd",
+          "code": "(setvar \"CLAYER\" \"中心线\")\n_.LINE"
+        },
+        {
+          "name": "画剖面线",
+          "desc": "启动 HATCH，可选 ANSI31。",
+          "mode": "cmd",
+          "code": "(setvar \"CLAYER\" \"剖面线\")\n_.HATCH"
+        },
+        {
+          "name": "画圆",
+          "desc": "启动 CIRCLE。",
+          "mode": "cmd",
+          "code": "_.CIRCLE"
+        },
+        {
+          "name": "画矩形",
+          "desc": "启动 RECTANG。",
+          "mode": "cmd",
+          "code": "_.RECTANG"
+        },
+        {
+          "name": "画多段线",
+          "desc": "启动 PLINE。",
+          "mode": "cmd",
+          "code": "_.PLINE"
+        },
+        {
+          "name": "画圆弧",
+          "desc": "启动 ARC。",
+          "mode": "cmd",
+          "code": "_.ARC"
+        },
+        {
+          "name": "画椭圆",
+          "desc": "启动 ELLIPSE。",
+          "mode": "cmd",
+          "code": "_.ELLIPSE"
+        },
+        {
+          "name": "画正多边形",
+          "desc": "启动 POLYGON。",
+          "mode": "cmd",
+          "code": "_.POLYGON"
+        },
+        {
+          "name": "画样条曲线",
+          "desc": "启动 SPLINE。",
+          "mode": "cmd",
+          "code": "_.SPLINE"
+        },
+        {
+          "name": "画构造线",
+          "desc": "启动 XLINE（无限长辅助线）。",
+          "mode": "cmd",
+          "code": "_.XLINE"
+        },
+        {
+          "name": "画点",
+          "desc": "启动 POINT。",
+          "mode": "cmd",
+          "code": "_.POINT"
+        },
+        {
+          "name": "插入块",
+          "desc": "启动 INSERT。",
+          "mode": "cmd",
+          "code": "_.INSERT"
+        },
+        {
+          "name": "创建块",
+          "desc": "启动 BLOCK。",
+          "mode": "cmd",
+          "code": "_.BLOCK"
+        },
+        {
+          "name": "修订云线",
+          "desc": "启动 REVCLOUD。",
+          "mode": "cmd",
+          "code": "_.REVCLOUD"
+        }
+      ]
+    },
+    {
+      "name": "修改",
+      "items": [
+        {
+          "name": "合并对象",
+          "desc": "启动 JOIN。",
+          "mode": "cmd",
+          "code": "_.JOIN"
+        },
+        {
+          "name": "打断",
+          "desc": "启动 BREAK。",
+          "mode": "cmd",
+          "code": "_.BREAK"
+        },
+        {
+          "name": "阵列",
+          "desc": "启动 ARRAY。",
+          "mode": "cmd",
+          "code": "_.ARRAY"
+        },
+        {
+          "name": "偏移",
+          "desc": "启动 OFFSET。",
+          "mode": "cmd",
+          "code": "_.OFFSET"
+        },
+        {
+          "name": "移动",
+          "desc": "启动 MOVE。",
+          "mode": "cmd",
+          "code": "_.MOVE"
+        },
+        {
+          "name": "复制",
+          "desc": "启动 COPY。",
+          "mode": "cmd",
+          "code": "_.COPY"
+        },
+        {
+          "name": "旋转",
+          "desc": "启动 ROTATE。",
+          "mode": "cmd",
+          "code": "_.ROTATE"
+        },
+        {
+          "name": "缩放",
+          "desc": "启动 SCALE。",
+          "mode": "cmd",
+          "code": "_.SCALE"
+        },
+        {
+          "name": "镜像",
+          "desc": "启动 MIRROR。",
+          "mode": "cmd",
+          "code": "_.MIRROR"
+        },
+        {
+          "name": "拉伸",
+          "desc": "启动 STRETCH。",
+          "mode": "cmd",
+          "code": "_.STRETCH"
+        },
+        {
+          "name": "修剪",
+          "desc": "启动 TRIM。",
+          "mode": "cmd",
+          "code": "_.TRIM"
+        },
+        {
+          "name": "延伸",
+          "desc": "启动 EXTEND。",
+          "mode": "cmd",
+          "code": "_.EXTEND"
+        },
+        {
+          "name": "圆角",
+          "desc": "启动 FILLET。",
+          "mode": "cmd",
+          "code": "_.FILLET"
+        },
+        {
+          "name": "倒角",
+          "desc": "启动 CHAMFER。",
+          "mode": "cmd",
+          "code": "_.CHAMFER"
+        },
+        {
+          "name": "分解",
+          "desc": "启动 EXPLODE。",
+          "mode": "cmd",
+          "code": "_.EXPLODE"
+        },
+        {
+          "name": "特性匹配",
+          "desc": "启动 MATCHPROP（格式刷）。",
+          "mode": "cmd",
+          "code": "_.MATCHPROP"
+        },
+        {
+          "name": "删除重复对象",
+          "desc": "启动 OVERKILL。",
+          "mode": "cmd",
+          "code": "_.OVERKILL"
+        },
+        {
+          "name": "编辑多段线",
+          "desc": "启动 PEDIT。",
+          "mode": "cmd",
+          "code": "_.PEDIT"
+        },
+        {
+          "name": "对齐",
+          "desc": "启动 ALIGN。",
+          "mode": "cmd",
+          "code": "_.ALIGN"
+        },
+        {
+          "name": "拉长",
+          "desc": "启动 LENGTHEN。",
+          "mode": "cmd",
+          "code": "_.LENGTHEN"
+        }
+      ]
+    },
+    {
+      "name": "图框",
+      "items": [
+        {
+          "name": "A4 图框 297×210",
+          "desc": "点取左下角，自动画外框+内框（装订边 25）。",
+          "mode": "lisp",
+          "code": "(progn (setq p (getpoint \"\\n指定图幅左下角: \")) (if p (progn (command \"_.RECTANG\" p (list (+ (car p) 297.0) (+ (cadr p) 210.0))) (command \"_.RECTANG\" (list (+ (car p) 25.0) (+ (cadr p) 5.0)) (list (+ (car p) 292.0) (+ (cadr p) 205.0))) (princ))) (princ))"
+        },
+        {
+          "name": "A3 图框 420×297",
+          "desc": "点取左下角，自动画外框+内框。",
+          "mode": "lisp",
+          "code": "(progn (setq p (getpoint \"\\n指定图幅左下角: \")) (if p (progn (command \"_.RECTANG\" p (list (+ (car p) 420.0) (+ (cadr p) 297.0))) (command \"_.RECTANG\" (list (+ (car p) 25.0) (+ (cadr p) 5.0)) (list (+ (car p) 415.0) (+ (cadr p) 292.0))) (princ))) (princ))"
+        },
+        {
+          "name": "A2 图框 594×420",
+          "desc": "点取左下角，自动画外框+内框。",
+          "mode": "lisp",
+          "code": "(progn (setq p (getpoint \"\\n指定图幅左下角: \")) (if p (progn (command \"_.RECTANG\" p (list (+ (car p) 594.0) (+ (cadr p) 420.0))) (command \"_.RECTANG\" (list (+ (car p) 25.0) (+ (cadr p) 10.0)) (list (+ (car p) 584.0) (+ (cadr p) 410.0))) (princ))) (princ))"
+        },
+        {
+          "name": "A1 图框 841×594",
+          "desc": "点取左下角，自动画外框+内框。",
+          "mode": "lisp",
+          "code": "(progn (setq p (getpoint \"\\n指定图幅左下角: \")) (if p (progn (command \"_.RECTANG\" p (list (+ (car p) 841.0) (+ (cadr p) 594.0))) (command \"_.RECTANG\" (list (+ (car p) 25.0) (+ (cadr p) 10.0)) (list (+ (car p) 831.0) (+ (cadr p) 584.0))) (princ))) (princ))"
+        },
+        {
+          "name": "新建 A0 图纸（模板）",
+          "desc": "用「机械图框A0.dwt」新建一张图纸（自动套用图框、图层和样式）。",
+          "mode": "newdoc",
+          "code": "机械图框A0.dwt"
+        },
+        {
+          "name": "新建 A1 图纸（模板）",
+          "desc": "用「机械图框A1.dwt」新建一张图纸（自动套用图框、图层和样式）。",
+          "mode": "newdoc",
+          "code": "机械图框A1.dwt"
+        },
+        {
+          "name": "新建 A2 图纸（模板）",
+          "desc": "用「机械图框A2.dwt」新建一张图纸（自动套用图框、图层和样式）。",
+          "mode": "newdoc",
+          "code": "机械图框A2.dwt"
+        },
+        {
+          "name": "新建 A3 图纸（模板）",
+          "desc": "用「机械图框A3.dwt」新建一张图纸（自动套用图框、图层和样式）。",
+          "mode": "newdoc",
+          "code": "机械图框A3.dwt"
+        },
+        {
+          "name": "新建 A4 图纸（模板）",
+          "desc": "用「机械图框A4.dwt」新建一张图纸（自动套用图框、图层和样式）。",
+          "mode": "newdoc",
+          "code": "机械图框A4.dwt"
+        },
+        {
+          "name": "一键安装样板到 AutoCAD",
+          "desc": "把工具文件夹里的 机械图框A0~A4.dwt 一键复制到本机所有 AutoCAD 版本的模板目录（2022/2024/2025），之后在 CAD 里“新建”也能直接选到这些样板。",
+          "mode": "installtpl",
+          "code": "机械图框*.dwt"
+        }
+      ]
+    },
+    {
+      "name": "实用工具",
+      "items": [
+        {
+          "name": "清理图形 PURGE",
+          "desc": "清理未使用的图层、块、文字样式等。",
+          "mode": "lisp",
+          "code": "(progn (command \"_.-PURGE\" \"_A\" \"*\" \"_N\") (princ))"
+        },
+        {
+          "name": "单位设为毫米",
+          "desc": "把图形单位设为毫米（INSUNITS=4）。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"INSUNITS\" 4) (princ))"
+        },
+        {
+          "name": "打开对象捕捉",
+          "desc": "开启端点/中点/圆心/交点等常用捕捉。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"OSMODE\" 15359) (princ))"
+        },
+        {
+          "name": "关闭对象捕捉",
+          "desc": "临时关闭捕捉，便于自由拖动。",
+          "mode": "lisp",
+          "code": "(progn (setvar \"OSMODE\" 0) (princ))"
+        },
+        {
+          "name": "统计图元数量",
+          "desc": "在命令行显示当前图中图元总数。",
+          "mode": "lisp",
+          "code": "(progn (setq ss (ssget \"_X\")) (princ (strcat \"\\n图元总数: \" (if ss (itoa (sslength ss)) \"0\"))) (princ))"
+        },
+        {
+          "name": "测量距离",
+          "desc": "启动 DIST。",
+          "mode": "cmd",
+          "code": "_.DIST"
+        },
+        {
+          "name": "测量面积",
+          "desc": "启动 AREA。",
+          "mode": "cmd",
+          "code": "_.AREA"
+        },
+        {
+          "name": "列表",
+          "desc": "启动 LIST，查看对象数据。",
+          "mode": "cmd",
+          "code": "_.LIST"
+        },
+        {
+          "name": "特性面板",
+          "desc": "打开特性面板（Ctrl+1）。",
+          "mode": "cmd",
+          "code": "_.PROPERTIES"
+        },
+        {
+          "name": "快速选择",
+          "desc": "启动 QSELECT。",
+          "mode": "cmd",
+          "code": "_.QSELECT"
+        },
+        {
+          "name": "全部重生成",
+          "desc": "重生成图形（REGENALL）。",
+          "mode": "cmd",
+          "code": "_.REGENALL"
+        },
+        {
+          "name": "显示全图",
+          "desc": "缩放到全图。",
+          "mode": "cmd",
+          "code": "_.ZOOM\n_E"
+        },
+        {
+          "name": "计算器",
+          "desc": "启动 QUICKCALC。",
+          "mode": "cmd",
+          "code": "_.QUICKCALC"
+        },
+        {
+          "name": "打印",
+          "desc": "启动 PLOT。",
+          "mode": "cmd",
+          "code": "_.PLOT"
+        },
+        {
+          "name": "保存图纸",
+          "desc": "快速保存（QSAVE）。",
+          "mode": "cmd",
+          "code": "_.QSAVE"
+        }
+      ]
+    }
+  ]
+}
